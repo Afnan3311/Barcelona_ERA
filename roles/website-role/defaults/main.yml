@@ -1,0 +1,7 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for website-role
+website_root: /var/www/barcelona
+website_owner: www-data
+website_group: www-data
+website_permissions: '0755'

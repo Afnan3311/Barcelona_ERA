@@ -1,0 +1,8 @@
+---
+- name: Deploy Barcelona website
+  hosts: webservers
+  become: yes
+
+  roles:
+    - nginx-install
+    - website-role

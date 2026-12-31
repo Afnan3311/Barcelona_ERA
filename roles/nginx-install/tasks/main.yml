@@ -1,0 +1,42 @@
+---
+- name: Update apt repository
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Enable and start Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Configure Barcelona website
+  ansible.builtin.template:
+    src: barcelona.conf.j2
+    dest: /etc/nginx/sites-available/barcelona
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload nginx
+
+- name: Enable Barcelona website
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/barcelona
+    dest: /etc/nginx/sites-enabled/barcelona
+    state: link
+  notify: Reload nginx
+
+- name: Remove default Nginx configuration
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Display execution status
+  ansible.builtin.debug:
+    msg: "{{ execution_status_message }}"

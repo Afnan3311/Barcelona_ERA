@@ -1,0 +1,7 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for nginx-install
+website_root: /var/www/barcelona
+website_port: 80
+website_domain: _
+execution_status_message: "successfully executed"

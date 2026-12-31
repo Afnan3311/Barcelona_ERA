@@ -1,0 +1,19 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for website-role
+- name: Create website directory
+  ansible.builtin.file:
+    path: "{{ website_root }}"
+    state: directory
+    owner: "{{ website_owner }}"
+    group: "{{ website_group }}"
+    mode: "{{ website_permissions }}"
+
+- name: Copy Barcelona website source code
+  ansible.builtin.copy:
+    src: Barcelona_Golden_ERA/
+    dest: "{{ website_root }}/"
+    owner: "{{ website_owner }}"
+    group: "{{ website_group }}"
+    mode: preserve
+  notify: Restart nginx after website update

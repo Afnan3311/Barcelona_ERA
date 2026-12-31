@@ -1,0 +1,19 @@
+# SSH private keys
+*.pem
+*.key
+
+# Ansible inventory (contains server details)
+inventory.ini
+
+# Ansible temporary files
+*.retry
+
+# Ansible Vault password
+.vault_pass
+
+# Environment files
+.env
+
+# Temporary files
+*.log
+.DS_Store

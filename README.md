@@ -25,20 +25,118 @@ Terraform is used for infrastructure provisioning, while Ansible automates Nginx
 | Jinja2 | Dynamic Nginx configuration |
 | Git & GitHub | Version control and project hosting |
 
-## Architecture
+---
 
-The project follows a Control Node and Managed Node architecture.
+## Overall Project Architecture
 
-1. Terraform provisions the required AWS infrastructure.
-2. The Control Node connects to the Managed Node through SSH.
-3. Ansible executes the deployment playbook.
-4. The `nginx-install` role installs and configures Nginx.
-5. The `website-role` copies the static website files to the web server.
-6. Nginx serves the Barcelona Golden Era website to visitors.
+The following diagram illustrates the complete workflow, from AWS infrastructure provisioning to the final website deployment.
 
-## Architecture Diagram
+![Overall Terraform and Ansible Architecture](Screenshots/Architecture/terraform-ansible-architecture.png)
 
-![Terraform Infrastructure](Screenshots/terraform_output/Terraform_output.png)
+### Deployment Workflow
+
+1. **Infrastructure Provisioning:** Terraform provisions the required AWS EC2 infrastructure.
+2. **SSH Connection:** The Ansible Control Node connects to the Managed Node through SSH.
+3. **Configuration Management:** Ansible executes the main playbook (`site.yaml`).
+4. **Nginx Installation:** The `nginx-install` role installs and configures Nginx.
+5. **Website Deployment:** The `website-role` copies the static website files to the Managed Node.
+6. **Website Hosting:** Nginx serves the Barcelona Golden Era website to visitors.
+
+---
+
+## Terraform Architecture
+
+Terraform is used to provision the AWS infrastructure required for the project.
+
+![Terraform Architecture](Screenshots/Architecture/terraform-architecture.png)
+
+### Infrastructure Components
+
+- **Control Node:** Ubuntu EC2 instance used to manage infrastructure and run Ansible.
+- **Managed Node:** Ubuntu EC2 instance that hosts the website.
+- **AWS Provider:** Allows Terraform to communicate with AWS.
+- **Security Groups:** Control network access to the EC2 instances.
+
+---
+
+## Ansible Architecture
+
+Ansible follows a Control Node and Managed Node architecture. The Control Node manages the configuration and deployment of the Managed Node through SSH.
+
+### Ansible Workflow
+
+```mermaid
+flowchart TD
+    A["Control Node - AWS EC2<br/>Ubuntu Linux"] --> B["Ansible Playbook<br/>site.yaml"]
+    B --> C["nginx-install Role"]
+    B --> D["website-role"]
+    C --> E["SSH Connection"]
+    D --> E
+    E --> F["Managed Node - AWS EC2<br/>Ubuntu Linux"]
+    F --> G["Nginx Web Server"]
+    G --> H["Barcelona Golden Era Website"]
+
+    C1["Install Nginx<br/>Configure Nginx<br/>Enable Nginx"] -.-> C
+    D1["Create Website Directory<br/>Copy Website Files<br/>Set Permissions"] -.-> D
+    C1 ~~~ D1
+```
+
+### Components
+
+**1. Control Node**
+
+The Control Node is responsible for managing the deployment.
+
+- Executes Ansible playbooks.
+- Maintains the inventory file.
+- Connects to the Managed Node using SSH.
+- Executes reusable Ansible roles.
+
+**2. Inventory**
+
+The inventory file defines the Managed Node details required by Ansible.
+
+Example:
+
+```ini
+[webservers]
+YOUR_MANAGED_NODE_IP ansible_user=ubuntu ansible_ssh_private_key_file=/path/to/your-key.pem
+```
+
+**3. Main Playbook – `site.yaml`**
+
+The main playbook defines the target hosts and executes the roles in sequence.
+
+```yaml
+---
+- name: Deploy Barcelona website
+  hosts: webservers
+  become: yes
+
+  roles:
+    - nginx-install
+    - website-role
+```
+
+**4. Ansible Roles**
+
+The deployment uses two reusable roles:
+
+| Role | Responsibility |
+|---|---|
+| `nginx-install` | Installs and configures Nginx |
+| `website-role` | Copies website files to the Managed Node |
+
+**5. Managed Node**
+
+The Managed Node receives the configuration and website files from Ansible.
+
+- Runs Ubuntu Linux.
+- Hosts the Nginx web server.
+- Stores the Barcelona website files.
+- Serves the website over HTTP.
+
+---
 
 ## Project Structure
 
@@ -46,6 +144,10 @@ The project follows a Control Node and Managed Node architecture.
 barcelona_deployment/
 │
 ├── Screenshots/
+│   ├── Architecture/
+│   │   ├── terraform-architecture.png
+│   │   └── terraform-ansible-architecture.png
+│   │
 │   ├── Ansible_output/
 │   ├── AWS/
 │   ├── terraform_output/
@@ -55,6 +157,7 @@ barcelona_deployment/
 │   ├── nginx-install/
 │   │   ├── defaults/
 │   │   ├── handlers/
+│   │   ├── meta/
 │   │   ├── tasks/
 │   │   └── templates/
 │   │       └── barcelona.conf.j2
@@ -62,6 +165,7 @@ barcelona_deployment/
 │   └── website-role/
 │       ├── defaults/
 │       ├── handlers/
+│       ├── meta/
 │       ├── tasks/
 │       └── files/
 │           └── Barcelona_Golden_ERA/
@@ -71,6 +175,8 @@ barcelona_deployment/
 ├── .gitignore
 └── README.md
 ```
+
+---
 
 ## Ansible Implementation
 
@@ -113,12 +219,14 @@ The configuration uses variables such as:
 
 This makes the configuration easier to customize and reuse.
 
-## Deployment
+---
+
+## Deployment Instructions
 
 ### Prerequisites
 
 - AWS account
-- Terraform installed
+- Terraform installed (for infrastructure provisioning)
 - Ansible installed on the Control Node
 - SSH access to the Managed Node
 - Git installed
@@ -140,13 +248,6 @@ cp inventory.ini.example inventory.ini
 ```
 
 Update the inventory with your Managed Node's public IP address and SSH private key path.
-
-Example:
-
-```ini
-[webservers]
-YOUR_MANAGED_NODE_IP ansible_user=ubuntu ansible_ssh_private_key_file=/path/to/your-key.pem
-```
 
 ### Step 3: Test the Connection
 
@@ -171,6 +272,8 @@ After successful execution, access the website using:
 ```text
 http://YOUR_MANAGED_NODE_PUBLIC_IP
 ```
+
+---
 
 ## Project Screenshots
 
@@ -200,6 +303,8 @@ http://YOUR_MANAGED_NODE_PUBLIC_IP
 
 ![Barcelona Golden Era Website](Screenshots/website/Website.png)
 
+---
+
 ## Key Learnings
 
 - Infrastructure provisioning using Terraform.
@@ -217,6 +322,8 @@ http://YOUR_MANAGED_NODE_PUBLIC_IP
 - Connect a custom domain.
 - Implement CI/CD automation using Jenkins.
 - Automate infrastructure and website deployment workflows.
+
+---
 
 ## Author
 

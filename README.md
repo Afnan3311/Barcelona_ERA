@@ -1,12 +1,12 @@
 # Barcelona Golden Era Website Deployment
 
-A DevOps project demonstrating the deployment of a static website celebrating FC Barcelona's Golden Era using **AWS EC2, Terraform, Ansible, and Nginx**.
+A hands-on DevOps project demonstrating the deployment of a static website celebrating FC Barcelona's Golden Era using **AWS EC2, Terraform, Ansible, and Nginx**.
 
 ## Project Overview
 
 This project focuses on automating infrastructure provisioning and website deployment on AWS.
 
-The architecture uses two EC2 instances:
+The infrastructure consists of two EC2 instances:
 
 - **Control Node:** Used to manage infrastructure and execute Ansible playbooks.
 - **Managed Node:** Hosts the Barcelona Golden Era static website using Nginx.
@@ -31,16 +31,17 @@ Terraform is used for infrastructure provisioning, while Ansible automates Nginx
 
 The following diagram illustrates the complete workflow, from AWS infrastructure provisioning to the final website deployment.
 
-![Overall Terraform and Ansible Architecture](Screenshots/Architecture/terraform-ansible-architecture.png)
+![Overall Terraform and Ansible Architecture](Architeture/terraform-ansible-architecture.png)
 
 ### Deployment Workflow
 
 1. **Infrastructure Provisioning:** Terraform provisions the required AWS EC2 infrastructure.
-2. **SSH Connection:** The Ansible Control Node connects to the Managed Node through SSH.
-3. **Configuration Management:** Ansible executes the main playbook (`site.yaml`).
-4. **Nginx Installation:** The `nginx-install` role installs and configures Nginx.
-5. **Website Deployment:** The `website-role` copies the static website files to the Managed Node.
-6. **Website Hosting:** Nginx serves the Barcelona Golden Era website to visitors.
+2. **Control Node:** The Control Node manages infrastructure and executes Ansible playbooks.
+3. **SSH Connection:** Ansible connects to the Managed Node through SSH.
+4. **Playbook Execution:** The main Ansible playbook, `site.yaml`, executes the deployment roles.
+5. **Nginx Installation:** The `nginx-install` role installs and configures Nginx.
+6. **Website Deployment:** The `website-role` copies the static website files to the Managed Node.
+7. **Website Hosting:** Nginx serves the Barcelona Golden Era website to visitors.
 
 ---
 
@@ -48,14 +49,15 @@ The following diagram illustrates the complete workflow, from AWS infrastructure
 
 Terraform is used to provision the AWS infrastructure required for the project.
 
-![Terraform Architecture](Screenshots/Architecture/terraform-architecture.png)
+![Terraform Architecture](Architeture/terraform_architecture.png)
 
 ### Infrastructure Components
 
-- **Control Node:** Ubuntu EC2 instance used to manage infrastructure and run Ansible.
-- **Managed Node:** Ubuntu EC2 instance that hosts the website.
-- **AWS Provider:** Allows Terraform to communicate with AWS.
+- **AWS Provider:** Enables Terraform to communicate with AWS.
+- **Control Node:** EC2 instance used to manage the infrastructure and execute Ansible.
+- **Managed Node:** EC2 instance that hosts the static website.
 - **Security Groups:** Control network access to the EC2 instances.
+- **Terraform Configuration:** Defines the AWS resources required for the deployment.
 
 ---
 
@@ -63,25 +65,9 @@ Terraform is used to provision the AWS infrastructure required for the project.
 
 Ansible follows a Control Node and Managed Node architecture. The Control Node manages the configuration and deployment of the Managed Node through SSH.
 
-### Ansible Workflow
+![Ansible Architecture](Architeture/Ansible_Architeture.jpg)
 
-```mermaid
-flowchart TD
-    A["Control Node - AWS EC2<br/>Ubuntu Linux"] --> B["Ansible Playbook<br/>site.yaml"]
-    B --> C["nginx-install Role"]
-    B --> D["website-role"]
-    C --> E["SSH Connection"]
-    D --> E
-    E --> F["Managed Node - AWS EC2<br/>Ubuntu Linux"]
-    F --> G["Nginx Web Server"]
-    G --> H["Barcelona Golden Era Website"]
-
-    C1["Install Nginx<br/>Configure Nginx<br/>Enable Nginx"] -.-> C
-    D1["Create Website Directory<br/>Copy Website Files<br/>Set Permissions"] -.-> D
-    C1 ~~~ D1
-```
-
-### Components
+### Ansible Components
 
 **1. Control Node**
 
@@ -141,17 +127,28 @@ The Managed Node receives the configuration and website files from Ansible.
 ## Project Structure
 
 ```text
-barcelona_deployment/
+Barcelona_ERA/
+│
+├── Architeture/
+│   ├── Ansible_Architeture.jpg
+│   ├── terraform-ansible-architecture.png
+│   └── terraform_architecture.png
 │
 ├── Screenshots/
-│   ├── Architecture/
-│   │   ├── terraform-architecture.png
-│   │   └── terraform-ansible-architecture.png
-│   │
 │   ├── Ansible_output/
+│   │   ├── Ansible_execution.png
+│   │   ├── Ansible_execution1.png
+│   │   ├── Ansible_folder_structure.png
+│   │   └── Nginx_running.png
+│   │
 │   ├── AWS/
+│   │   └── Control Node And Manager Node.png
+│   │
 │   ├── terraform_output/
+│   │   └── Terraform_output.png
+│   │
 │   └── website/
+│       └── Website.png
 │
 ├── roles/
 │   ├── nginx-install/
@@ -207,6 +204,8 @@ Responsibilities:
 - Sets appropriate file ownership and permissions.
 - Restarts Nginx when website files change.
 
+---
+
 ## Nginx Configuration
 
 A Jinja2 template is used to generate the Nginx configuration dynamically.
@@ -234,9 +233,9 @@ This makes the configuration easier to customize and reuse.
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/Afnan3311/Barcelona-Website-Deployment.git
+git clone https://github.com/Afnan3311/Barcelona_ERA.git
 
-cd Barcelona-Website-Deployment
+cd Barcelona_ERA
 ```
 
 ### Step 2: Configure Ansible Inventory
@@ -248,6 +247,13 @@ cp inventory.ini.example inventory.ini
 ```
 
 Update the inventory with your Managed Node's public IP address and SSH private key path.
+
+Example:
+
+```ini
+[webservers]
+YOUR_MANAGED_NODE_IP ansible_user=ubuntu ansible_ssh_private_key_file=/path/to/your-key.pem
+```
 
 ### Step 3: Test the Connection
 
